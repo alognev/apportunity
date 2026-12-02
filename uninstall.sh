@@ -23,6 +23,7 @@ fi
 if [[ "${1:-}" != "--yes" ]]; then
   echo "Будут удалены ИИ-помощник, Goose (приложение, настройки, история чатов), токены, модель поиска,"
   echo "базы знаний и автоматизации. Ваши файлы в ~/magnit-agent-workspace останутся."
+  echo "Также удалятся личные навыки из ~/.magnit-agent/skills и среды Python из ~/.local/share/uv/python."
   read -r -p "Удалить всё? Напечатайте «да»: " v
   [[ "$v" == "да" || "$v" == "yes" ]] || { echo "Отменено."; exit 0; }
 fi
@@ -62,6 +63,10 @@ rm -rf "$HOME/.config/goose" "$HOME/.local/share/goose" "$HOME/.local/state/goos
        "$HOME/Library/Application Support/Goose" "$HOME/Library/Logs/Goose" \
        "$HOME/Library/Caches/com.electron.goose" "$HOME/Library/Preferences/com.electron.goose.plist" \
        "$HOME/Library/Saved Application State/com.electron.goose.savedState"
+master_link="$HOME/.agents/skills/мастер-навыков"
+if [[ -L "$master_link" && "$(readlink "$master_link")" == */shared/skills/мастер-навыков ]]; then
+  rm -f "$master_link"
+fi
 for s in деловое-письмо поиск-в-confluence отчет-по-таблицам задача-в-jira разбор-почты протокол-встречи рутина-по-спеке \n         данные-из-teradata business-letter confluence-research data-report jira-task mail-digest meeting-protocol spec-routine teradata; do
   rm -rf "$HOME/.agents/skills/$s"
 done
